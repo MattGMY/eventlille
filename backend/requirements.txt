@@ -1,3 +1,7 @@
 fastapi
 uvicorn
 pika
+sqlalchemy
+psycopg[binary]
+pyjwt
+pwdlib[argon2]

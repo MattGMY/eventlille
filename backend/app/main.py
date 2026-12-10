@@ -1,7 +1,14 @@
 from fastapi import FastAPI
 
-app = FastAPI(title="EventLille API")
-@app.get("/health")
+from app.database import Base, engine
+from app.reference_tables import init_reference_tables
+from app.routers import auth, events, reservations
 
-def health():
-    return {"status": "ok"}
+Base.metadata.create_all(bind=engine)
+init_reference_tables()
+
+app = FastAPI(title="EventLille API")
+
+app.include_router(auth.router)
+app.include_router(events.router)
+app.include_router(reservations.router)
