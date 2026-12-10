@@ -27,9 +27,6 @@ export function Navbar({ currentPage, onNavigateHome }: NavbarProps) {
             Événements
           </span>
           <span className="nav-link" style={{ opacity: 0.6, cursor: 'default' }}>
-            Salles
-          </span>
-          <span className="nav-link" style={{ opacity: 0.6, cursor: 'default' }}>
             Mes billets
           </span>
         </nav>

@@ -20,16 +20,16 @@ const DETAILS_ASSETS =
 export const HERO_IMAGE = `${HOME_ASSETS}/9e90b.png`;
 
 export const STAT_ICONS = {
-  participants: `${HOME_ASSETS}/5c065.png`,
+  participants: `https://t3.ftcdn.net/jpg/20/64/17/06/360_F_2064170622_2QZ9VHhm7KIecFv5tOe0dCVe3ptvH9Up.jpg`,
   events: `${HOME_ASSETS}/690f8.png`,
   venues: `${HOME_ASSETS}/7f9dd.png`,
 };
 
 export const INFO_ICONS = {
-  category: `${DETAILS_ASSETS}/da0b5.png`,
-  venue: `${DETAILS_ASSETS}/3b395.png`,
-  tickets: `${DETAILS_ASSETS}/8eb43.png`,
-  date: `${DETAILS_ASSETS}/9d809.png`,
+  category: `https://static.thenounproject.com/png/1041139-200.png`,
+  venue: `https://static.thenounproject.com/png/79187-200.png`,
+  tickets: `https://as1.ftcdn.net/jpg/00/45/23/02/1000_F_45230209_CtHys0f0kR1QJslwR5b9s4LExqIO2nf4.jpghttps://t4.ftcdn.net/jpg/21/03/43/25/360_F_2103432502_u1bjVQfearyTLpqUwu3Mvkmj6CGXJIz7.jpg`,
+  date: `https://png.pngtree.com/png-vector/20210402/ourmid/pngtree-simple-line-date-black-and-white-calendar-icon-png-image_3189627.jpg`,
 };
 
 export const EVENTS: EventItem[] = [
