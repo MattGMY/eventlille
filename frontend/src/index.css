@@ -185,6 +185,19 @@ button {
   margin-bottom: 24px;
 }
 
+.events-status {
+  padding: 24px;
+  text-align: center;
+  color: var(--gray);
+}
+
+.events-error {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  color: var(--navy);
+}
+
 /* Most Picked Grid */
 .most-picked-grid {
   display: grid;

@@ -37,21 +37,27 @@ export function DetailsPage({ event, onBackHome }: DetailsPageProps) {
       {/* Photo Gallery */}
       <section className="gallery-grid" aria-label="Galerie photos">
         <div className="gallery-main">
-          <img src={event.gallery[0]} alt={`${event.title} vue principale`} />
+          {event.gallery[0] && (
+            <img src={event.gallery[0]} alt={`${event.title} vue principale`} />
+          )}
         </div>
         <div className="gallery-sub">
-          <img src={event.gallery[1]} alt={`${event.title} vue 2`} />
+          {event.gallery[1] && <img src={event.gallery[1]} alt={`${event.title} vue 2`} />}
         </div>
         <div className="gallery-sub">
-          <img src={event.gallery[2]} alt={`${event.title} vue 3`} />
+          {event.gallery[2] && <img src={event.gallery[2]} alt={`${event.title} vue 3`} />}
         </div>
       </section>
 
       {/* About & Booking Card */}
       <section className="details-body">
         <div>
-          <h2 className="about-title">À propos de l’événement</h2>
-          <p className="about-text">{event.description}</p>
+          {event.description && (
+            <>
+              <h2 className="about-title">À propos de l’événement</h2>
+              <p className="about-text">{event.description}</p>
+            </>
+          )}
 
           <div className="amenities-grid">
             <div className="amenity-item">
