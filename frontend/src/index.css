@@ -92,6 +92,49 @@ button {
   font-size: 14px;
 }
 
+.nav-account {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.nav-account-name,
+.nav-account-status {
+  max-width: 180px;
+  overflow: hidden;
+  color: var(--navy);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.auth-mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 20px;
+  padding: 4px;
+  border-radius: 9px;
+  background: #eef1f7;
+}
+
+.auth-mode-switch button {
+  min-height: 38px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #78839a;
+  font: inherit;
+  font-size: 13px;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.auth-mode-switch button.active {
+  background: var(--white);
+  color: var(--navy);
+  box-shadow: 0 2px 8px rgba(21, 44, 91, 0.1);
+}
+
 /* Account registration */
 .registration-backdrop {
   position: fixed;
@@ -695,6 +738,16 @@ button {
 
     .nav-links {
       gap: 12px;
+    }
+
+    .nav-account {
+      gap: 8px;
+    }
+
+    .nav-account-name,
+    .nav-account-status {
+      max-width: 90px;
+      font-size: 11px;
     }
   }
 

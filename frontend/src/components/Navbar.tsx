@@ -1,10 +1,22 @@
+import type { AuthenticatedUser, AuthMode } from '../api/auth';
+
 interface NavbarProps {
   currentPage: 'home' | 'details';
+  user: AuthenticatedUser | null;
+  isAuthLoading: boolean;
   onNavigateHome: () => void;
-  onRegister: () => void;
+  onOpenAuth: (mode: AuthMode) => void;
+  onLogout: () => void;
 }
 
-export function Navbar({ currentPage, onNavigateHome, onRegister }: NavbarProps) {
+export function Navbar({
+  currentPage,
+  user,
+  isAuthLoading,
+  onNavigateHome,
+  onOpenAuth,
+  onLogout,
+}: NavbarProps) {
   return (
     <header className="navbar">
       <div className="container navbar-inner">
@@ -30,9 +42,35 @@ export function Navbar({ currentPage, onNavigateHome, onRegister }: NavbarProps)
           <span className="nav-link" style={{ opacity: 0.6, cursor: 'default' }}>
             Mes billets
           </span>
-          <button type="button" className="btn-primary nav-register" onClick={onRegister}>
-            Créer un compte
-          </button>
+          {isAuthLoading ? (
+            <span className="nav-account-status">Vérification…</span>
+          ) : user ? (
+            <div className="nav-account">
+              <span className="nav-account-name" title={user.mail}>
+                {user.firstname || user.mail}
+              </span>
+              <button type="button" className="nav-link" onClick={onLogout}>
+                Déconnexion
+              </button>
+            </div>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="nav-link"
+                onClick={() => onOpenAuth('login')}
+              >
+                Connexion
+              </button>
+              <button
+                type="button"
+                className="btn-primary nav-register"
+                onClick={() => onOpenAuth('register')}
+              >
+                Créer un compte
+              </button>
+            </>
+          )}
         </nav>
       </div>
     </header>

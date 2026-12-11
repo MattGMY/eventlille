@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from app.auth import create_token, hash_password, verify_password
+from app.auth import create_token, get_current_user, hash_password, verify_password
 from app.database import get_db
 from app.models import Organizer, Role, User
 
@@ -54,6 +54,8 @@ def register(data: RegisterIn, db: Session = Depends(get_db)):
         "firstname": user.firstname,
         "lastname": user.lastname,
         "role_name": role.role_name,
+        "access_token": create_token(user),
+        "token_type": "bearer",
     }
 
 
@@ -63,4 +65,25 @@ def login(data: LoginIn, db: Session = Depends(get_db)):
     if not user or not verify_password(data.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Identifiants invalides")
 
-    return {"access_token": create_token(user), "token_type": "bearer"}
+    return {
+        "access_token": create_token(user),
+        "token_type": "bearer",
+        "user": {
+            "id": user.id,
+            "mail": user.mail,
+            "firstname": user.firstname,
+            "lastname": user.lastname,
+            "role_name": user.role.role_name,
+        },
+    }
+
+
+@router.get("/me")
+def current_account(user: User = Depends(get_current_user)):
+    return {
+        "id": user.id,
+        "mail": user.mail,
+        "firstname": user.firstname,
+        "lastname": user.lastname,
+        "role_name": user.role.role_name,
+    }

@@ -1,10 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
-import { RegisterDialog } from './components/RegisterDialog';
+import { AuthDialog } from './components/AuthDialog';
 import { HomePage } from './pages/HomePage';
 import { DetailsPage } from './pages/DetailsPage';
 import { fetchEvents, fetchEventStats, type EventStats } from './api/events';
+import {
+  AuthApiError,
+  clearAccessToken,
+  fetchCurrentUser,
+  getAccessToken,
+  type AuthMode,
+  type AuthenticatedUser,
+} from './api/auth';
 import type { EventItem } from './data/events';
 
 function App() {
@@ -15,10 +23,40 @@ function App() {
   const [statsError, setStatsError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
-  const [isRegisterDialogOpen, setIsRegisterDialogOpen] = useState(false);
+  const [authUser, setAuthUser] = useState<AuthenticatedUser | null>(null);
+  const [isAuthLoading, setIsAuthLoading] = useState(() => Boolean(getAccessToken()));
+  const [authMode, setAuthMode] = useState<AuthMode | null>(null);
 
-  const handleOpenRegisterDialog = () => setIsRegisterDialogOpen(true);
-  const handleCloseRegisterDialog = useCallback(() => setIsRegisterDialogOpen(false), []);
+  useEffect(() => {
+    const token = getAccessToken();
+    if (!token) return;
+
+    const controller = new AbortController();
+    fetchCurrentUser(token, controller.signal)
+      .then(setAuthUser)
+      .catch((cause: unknown) => {
+        if (cause instanceof DOMException && cause.name === 'AbortError') return;
+        if (cause instanceof AuthApiError && [401, 403].includes(cause.status)) {
+          clearAccessToken();
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setIsAuthLoading(false);
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  const handleOpenAuth = (mode: AuthMode) => setAuthMode(mode);
+  const handleCloseAuth = useCallback(() => setAuthMode(null), []);
+  const handleAuthenticated = useCallback((user: AuthenticatedUser) => {
+    setAuthUser(user);
+    setAuthMode(null);
+  }, []);
+  const handleLogout = useCallback(() => {
+    clearAccessToken();
+    setAuthUser(null);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -73,8 +111,11 @@ function App() {
     <>
       <Navbar
         currentPage={selectedEvent ? 'details' : 'home'}
+        user={authUser}
+        isAuthLoading={isAuthLoading}
         onNavigateHome={handleNavigateHome}
-        onRegister={handleOpenRegisterDialog}
+        onOpenAuth={handleOpenAuth}
+        onLogout={handleLogout}
       />
       {selectedEvent ? (
         <DetailsPage
@@ -92,8 +133,13 @@ function App() {
           onSelectEvent={handleSelectEvent}
         />
       )}
-      {isRegisterDialogOpen && (
-        <RegisterDialog onClose={handleCloseRegisterDialog} />
+      {authMode && (
+        <AuthDialog
+          key={authMode}
+          initialMode={authMode}
+          onClose={handleCloseAuth}
+          onAuthenticated={handleAuthenticated}
+        />
       )}
       <Footer />
     </>
