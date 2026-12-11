@@ -14,7 +14,8 @@ app = FastAPI(title="EventLille API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
+    allow_origins=#["*"],
+    [
         origin.strip()
         for origin in os.getenv(
             "FRONTEND_ORIGINS",
