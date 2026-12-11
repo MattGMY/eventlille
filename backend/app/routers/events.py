@@ -31,7 +31,9 @@ class EventIn(BaseModel):
     venue: VenueIn | None = None
     categories: list[CategoryIn]
 
-
+"""
+    Get the list of available events
+"""
 @router.get("")
 def list_events(db: Session = Depends(get_db)):
     publie = db.query(Status).filter(Status.status_name == "PUBLIE").first()
@@ -62,7 +64,9 @@ def list_events(db: Session = Depends(get_db)):
         for e in events
     ]
 
-
+"""
+    Create an event
+"""
 @router.post("", status_code=201)
 def create_event(
     data: EventIn,

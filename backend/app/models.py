@@ -120,7 +120,6 @@ class Reservation(Base):
     id = Column(Integer, primary_key=True)
     date = Column(DateTime(timezone=True), default=utcnow, nullable=False)
     expires_at = Column(DateTime(timezone=True), nullable=False)
-    reference_code = Column(String, unique=True, nullable=True)
     status_id = Column(Integer, ForeignKey("statuses.id"), nullable=False)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
@@ -162,17 +161,11 @@ class StateHistory(Base):
     __tablename__ = "state_history"
 
     id = Column(Integer, primary_key=True)
-    correlation_id = Column(String, nullable=True)
+    correlation_id = Column(Integer, nullable=False)
     previous_state = Column(String, nullable=True)
     new_state = Column(String, nullable=False)
     changed_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
     reason = Column(String, nullable=True)
-    entity_id = Column(Integer, nullable=False)
-    entity_type_id = Column(Integer, ForeignKey("entities.id"), nullable=False)
+    entity_id = Column(Integer, ForeignKey("entities.id"), nullable=False)
 
-    entity_type = relationship("Entity")
-
-    entity_id = Column(Integer, nullable=False)
-    entity_type_id = Column(Integer, ForeignKey("entities.id"), nullable=False)
-
-    entity_type = relationship("Entity")
+    entity = relationship("Entity")

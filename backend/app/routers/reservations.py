@@ -1,4 +1,6 @@
-import uuid
+import json
+import pika
+import os
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -29,7 +31,7 @@ class ReservationIn(BaseModel):
 
 class PaymentIn(BaseModel):
     status_name: str = "SUCCES"  # SUCCES, REFUSE ou INDISPONIBLE
-    operation_name: str = "CAPTURE"  # AUTORISATION, CAPTURE ou REMBOURSEMENT
+    operation_name: str = "EN COURS"  # AUTHORISEE, EN COURS ou REMBOURSEMENT
     idempotency_key: str | None = None
 
 
@@ -39,7 +41,9 @@ def get_status(db: Session, name: str) -> Status:
         raise HTTPException(status_code=400, detail=f"Statut inconnu : {name}")
     return st
 
-
+"""
+    Create a new reservation
+"""
 @router.post("", status_code=201)
 def create_reservation(
     data: ReservationIn,
@@ -67,12 +71,11 @@ def create_reservation(
 
     db.add(
         StateHistory(
-            correlation_id=str(uuid.uuid4()),
+            correlation_id=res.id,
             previous_state=None,
             new_state="EN_ATTENTE",
             reason="Création réservation",
-            entity_id=res.id,
-            entity_type_id=entity_res.id,
+            entity_id=entity_res.id,
         )
     )
     db.commit()
@@ -85,7 +88,9 @@ def create_reservation(
         "remaining_stock": cat.available_quantity,
     }
 
-
+"""
+    Simulate status modification of a reservation 
+"""
 @router.post("/{reservation_id}/pay")
 def pay_reservation(
     reservation_id: int,
@@ -117,29 +122,39 @@ def pay_reservation(
         st_confirmee = get_status(db, "CONFIRMEE")
         entity_res = db.query(Entity).filter(Entity.entity_name == "RESERVATION").first()
         res.status_id = st_confirmee.id
-        res.reference_code = f"EVL-{uuid.uuid4().hex[:6].upper()}"
         db.add(
             StateHistory(
-                correlation_id=str(uuid.uuid4()),
+                correlation_id=res.id,
                 previous_state=prev,
                 new_state="CONFIRMEE",
                 reason="Paiement accepté",
-                entity_id=res.id,
-                entity_type_id=entity_res.id,
+                entity_id=entity_res.id,
             )
         )
-
     db.commit()
+    if data.status_name in ("SUCCES", "REFUSE"):        
+        url = os.getenv("RABBITMQ_URL", "amqp://guest:guest@rabbitmq:5672/")
+        conn = pika.BlockingConnection(pika.URLParameters(url))
+        ch = conn.channel()
+        ch.queue_declare(queue="notifications", durable=True)
+        ch.basic_publish(exchange='', routing_key="notifications", body=json.dumps({
+            "reservation_id": res.id,
+            "mail": user.mail,
+            "status": data.status_name,
+            "time": datetime.now(timezone.utc).isoformat(),
+        }), properties=pika.BasicProperties(delivery_mode=2))
+        conn.close()
     db.refresh(res)
     return {
         "payment_status": st_payment.status_name,
         "operation": op.operation_name,
         "amount": payment.amount,
         "reservation_status": res.status.status_name,
-        "reference_code": res.reference_code,
     }
 
-
+"""
+    Check a reservation status using the id
+"""
 @router.get("/me")
 def my_reservations(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     rows = db.query(Reservation).filter(Reservation.user_id == user.id).all()
@@ -148,7 +163,6 @@ def my_reservations(user: User = Depends(get_current_user), db: Session = Depend
             "id": r.id,
             "date": r.date,
             "status": r.status.status_name,
-            "reference_code": r.reference_code,
             "expires_at": r.expires_at,
             "items": [
                 {"ticket_category_id": i.ticket_category_id, "quantity": i.quantity}

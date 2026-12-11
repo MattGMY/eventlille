@@ -25,7 +25,10 @@ class LoginIn(BaseModel):
     password: str
 
 
-@router.post("/register", status_code=201)
+"""
+    Register a new user (CLIENT, ORGANISATEUR or ADMINISTRATEUR).
+"""
+@router.post("/register", status_code=201, summary="Create a user account")
 def register(data: RegisterIn, db: Session = Depends(get_db)):
     if db.query(User).filter(User.mail == data.mail).first():
         raise HTTPException(status_code=400, detail="Email déjà utilisé")
@@ -57,6 +60,9 @@ def register(data: RegisterIn, db: Session = Depends(get_db)):
     }
 
 
+"""
+    Log into an account using email and password
+"""
 @router.post("/login")
 def login(data: LoginIn, db: Session = Depends(get_db)):
     user = db.query(User).filter(User.mail == data.mail).first()
