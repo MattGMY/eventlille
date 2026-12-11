@@ -1,9 +1,10 @@
 interface NavbarProps {
   currentPage: 'home' | 'details';
   onNavigateHome: () => void;
+  onRegister: () => void;
 }
 
-export function Navbar({ currentPage, onNavigateHome }: NavbarProps) {
+export function Navbar({ currentPage, onNavigateHome, onRegister }: NavbarProps) {
   return (
     <header className="navbar">
       <div className="container navbar-inner">
@@ -29,6 +30,9 @@ export function Navbar({ currentPage, onNavigateHome }: NavbarProps) {
           <span className="nav-link" style={{ opacity: 0.6, cursor: 'default' }}>
             Mes billets
           </span>
+          <button type="button" className="btn-primary nav-register" onClick={onRegister}>
+            Créer un compte
+          </button>
         </nav>
       </div>
     </header>

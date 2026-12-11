@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
+import { RegisterDialog } from './components/RegisterDialog';
 import { HomePage } from './pages/HomePage';
 import { DetailsPage } from './pages/DetailsPage';
 import { fetchEvents, fetchEventStats, type EventStats } from './api/events';
@@ -14,6 +15,10 @@ function App() {
   const [statsError, setStatsError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
+  const [isRegisterDialogOpen, setIsRegisterDialogOpen] = useState(false);
+
+  const handleOpenRegisterDialog = () => setIsRegisterDialogOpen(true);
+  const handleCloseRegisterDialog = useCallback(() => setIsRegisterDialogOpen(false), []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -69,6 +74,7 @@ function App() {
       <Navbar
         currentPage={selectedEvent ? 'details' : 'home'}
         onNavigateHome={handleNavigateHome}
+        onRegister={handleOpenRegisterDialog}
       />
       {selectedEvent ? (
         <DetailsPage
@@ -85,6 +91,9 @@ function App() {
           onRetry={handleRetry}
           onSelectEvent={handleSelectEvent}
         />
+      )}
+      {isRegisterDialogOpen && (
+        <RegisterDialog onClose={handleCloseRegisterDialog} />
       )}
       <Footer />
     </>
