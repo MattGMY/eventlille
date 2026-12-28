@@ -2,13 +2,47 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.auth import get_current_user
 from app.database import get_db
-from app.models import Event, Organizer, Status, TicketCategory, User, Venue
+from app.models import (
+    Event,
+    Organizer,
+    Reservation,
+    ReservationItem,
+    Status,
+    TicketCategory,
+    User,
+    Venue,
+)
 
 router = APIRouter(prefix="/events", tags=["Events"])
+
+
+@router.get("/stats")
+def get_event_stats(db: Session = Depends(get_db)):
+    published_events = (
+        db.query(func.count(Event.id))
+        .join(Status, Event.status_id == Status.id)
+        .filter(Status.status_name == "PUBLIE")
+        .scalar()
+    )
+    venues = db.query(func.count(Venue.id)).scalar()
+    participants = (
+        db.query(func.coalesce(func.sum(ReservationItem.quantity), 0))
+        .join(Reservation, ReservationItem.reservation_id == Reservation.id)
+        .join(Status, Reservation.status_id == Status.id)
+        .filter(Status.status_name == "CONFIRMEE")
+        .scalar()
+    )
+
+    return {
+        "participants": participants,
+        "events": published_events,
+        "venues": venues,
+    }
 
 
 class VenueIn(BaseModel):

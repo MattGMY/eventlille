@@ -46,6 +46,7 @@ services:
 
   api:
     build: ./backend
+    command: [ "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload" ]
     env_file: .env
     environment:
       DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://eventlille:change-me-local@db:5432/eventlille}
@@ -53,6 +54,8 @@ services:
       RABBITMQ_URL: ${RABBITMQ_URL:-amqp://guest:guest@rabbitmq:5672/}
     ports:
       - "8000:8000"
+    volumes:
+      - ./backend/app:/app/app
     depends_on:
       db:
         condition: service_healthy
@@ -78,12 +81,18 @@ services:
   frontend:
     build:
       context: ./frontend
+      target: development
       args:
-        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+        VITE_API_URL: /api
     environment:
-      VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+      VITE_API_URL: /api
+      API_PROXY_TARGET: http://api:8000
+      DOCKER_DEV: "true"
     ports:
-      - "5173:80"
+      - "5173:5173"
+    volumes:
+      - ./frontend:/frontend
+      - frontend_node_modules:/frontend/node_modules
     depends_on:
       - api
     restart: unless-stopped
@@ -102,6 +111,7 @@ services:
     restart: unless-stopped
 
 volumes:
+  frontend_node_modules:
   postgres_data:
   redis_data:
   rabbit_data:
