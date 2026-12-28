@@ -1,4 +1,4 @@
-import type { EventItem } from '../data/events';
+import { DEFAULT_EVENT_IMAGES, type EventItem } from '../data/events';
 
 interface ApiTicketCategory {
   cat_name: string;
@@ -37,10 +37,30 @@ function formatEventDate(value: string): string {
     .replace(' à ', ' • ');
 }
 
+function isValidImageUrl(value: string | null | undefined): value is string {
+  if (!value) return false;
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  return (
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('/') ||
+    trimmed.startsWith('data:image/')
+  );
+}
+
 function toEventItem(event: ApiEvent): EventItem {
   const categories = [...event.categories].sort((a, b) => a.price - b.price);
-  const venueImage = event.venue?.image ?? null;
-  const image = event.image ?? venueImage;
+  const eventImage = isValidImageUrl(event.image) ? event.image.trim() : null;
+  const venueImage = isValidImageUrl(event.venue?.image) ? event.venue!.image!.trim() : null;
+
+  const mainImage = eventImage ?? venueImage ?? DEFAULT_EVENT_IMAGES.concert;
+  const secondImage =
+    venueImage && venueImage !== mainImage ? venueImage : DEFAULT_EVENT_IMAGES.venue;
+  const thirdImage =
+    mainImage === DEFAULT_EVENT_IMAGES.stage
+      ? DEFAULT_EVENT_IMAGES.concert
+      : DEFAULT_EVENT_IMAGES.stage;
 
   return {
     id: String(event.id),
@@ -54,8 +74,8 @@ function toEventItem(event: ApiEvent): EventItem {
       (total, category) => total + category.available_quantity,
       0,
     ),
-    image,
-    gallery: [image, venueImage ?? image, image],
+    image: mainImage,
+    gallery: [mainImage, secondImage, thirdImage],
   };
 }
 

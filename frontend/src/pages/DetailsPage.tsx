@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { INFO_ICONS, type EventItem } from '../data/events';
+import { DEFAULT_EVENT_IMAGES, INFO_ICONS, type EventItem } from '../data/events';
 
 interface DetailsPageProps {
   event: EventItem;
@@ -37,15 +37,34 @@ export function DetailsPage({ event, onBackHome }: DetailsPageProps) {
       {/* Photo Gallery */}
       <section className="gallery-grid" aria-label="Galerie photos">
         <div className="gallery-main">
-          {event.gallery[0] && (
-            <img src={event.gallery[0]} alt={`${event.title} vue principale`} />
-          )}
+          <img
+            src={event.gallery[0]}
+            alt={`${event.title} vue principale`}
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = DEFAULT_EVENT_IMAGES.concert;
+            }}
+          />
         </div>
         <div className="gallery-sub">
-          {event.gallery[1] && <img src={event.gallery[1]} alt={`${event.title} vue 2`} />}
+          <img
+            src={event.gallery[1]}
+            alt={`${event.title} vue 2`}
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = DEFAULT_EVENT_IMAGES.venue;
+            }}
+          />
         </div>
         <div className="gallery-sub">
-          {event.gallery[2] && <img src={event.gallery[2]} alt={`${event.title} vue 3`} />}
+          <img
+            src={event.gallery[2]}
+            alt={`${event.title} vue 3`}
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = DEFAULT_EVENT_IMAGES.stage;
+            }}
+          />
         </div>
       </section>
 

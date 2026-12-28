@@ -1,4 +1,4 @@
-import { STAT_ICONS, type EventItem } from '../data/events';
+import { DEFAULT_EVENT_IMAGES, STAT_ICONS, type EventItem } from '../data/events';
 import type { EventStats } from '../api/events';
 
 interface HomePageProps {
@@ -20,7 +20,7 @@ export function HomePage({
   onRetry,
   onSelectEvent,
 }: HomePageProps) {
-  const heroImage = events.find((event) => event.image)?.image;
+  const heroImage = events[0]?.image ?? DEFAULT_EVENT_IMAGES.concert;
   const scrollToEvents = () => {
     document.getElementById('featured-events')?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -80,11 +80,16 @@ export function HomePage({
           )}
         </div>
 
-        {heroImage && (
-          <div className="hero-image-wrap">
-            <img src={heroImage} alt="Événement à Lille mis en avant" />
-          </div>
-        )}
+        <div className="hero-image-wrap">
+          <img
+            src={heroImage}
+            alt="Événement à Lille mis en avant"
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = DEFAULT_EVENT_IMAGES.concert;
+            }}
+          />
+        </div>
       </section>
 
       {/* Featured Events Section */}
@@ -118,7 +123,14 @@ export function HomePage({
                   }
                 }}
               >
-                {event.image && <img src={event.image} alt={event.title} />}
+                <img
+                  src={event.image}
+                  alt={event.title}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = DEFAULT_EVENT_IMAGES.concert;
+                  }}
+                />
                 <div className="card-overlay" />
                 <div className={`card-badge ${index === 0 ? 'blue' : ''}`}>
                   Dès {event.pricePerTicket}€
