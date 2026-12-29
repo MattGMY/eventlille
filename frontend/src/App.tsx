@@ -3,6 +3,7 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { AuthDialog } from './components/AuthDialog';
 import { HomePage } from './pages/HomePage';
+import { EventsPage } from './pages/EventsPage';
 import { DetailsPage } from './pages/DetailsPage';
 import { fetchEvents, fetchEventStats, type EventStats } from './api/events';
 import {
@@ -15,6 +16,19 @@ import {
 } from './api/auth';
 import type { EventItem } from './data/events';
 
+type Route =
+  | { page: 'home' }
+  | { page: 'events' }
+  | { page: 'details'; eventId: string };
+
+function parseRoute(pathname: string): Route {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (clean === '/') return { page: 'home' };
+  if (clean === '/events') return { page: 'events' };
+  const eventId = clean.slice(1);
+  return { page: 'details', eventId };
+}
+
 function App() {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [stats, setStats] = useState<EventStats | null>(null);
@@ -22,10 +36,24 @@ function App() {
   const [error, setError] = useState<string | null>(null);
   const [statsError, setStatsError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
-  const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
+  const [route, setRoute] = useState<Route>(() => parseRoute(window.location.pathname));
   const [authUser, setAuthUser] = useState<AuthenticatedUser | null>(null);
   const [isAuthLoading, setIsAuthLoading] = useState(() => Boolean(getAccessToken()));
   const [authMode, setAuthMode] = useState<AuthMode | null>(null);
+
+  useEffect(() => {
+    const onPopState = () => setRoute(parseRoute(window.location.pathname));
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigate = useCallback((path: string) => {
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+    }
+    setRoute(parseRoute(path));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   useEffect(() => {
     const token = getAccessToken();
@@ -89,15 +117,9 @@ function App() {
     return () => controller.abort();
   }, [reloadKey]);
 
-  const handleSelectEvent = (event: EventItem) => {
-    setSelectedEvent(event);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleNavigateHome = () => {
-    setSelectedEvent(null);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const handleSelectEvent = (event: EventItem) => navigate(`/${event.id}`);
+  const handleNavigateHome = () => navigate('/');
+  const handleNavigateEvents = () => navigate('/events');
 
   const handleRetry = () => {
     setIsLoading(true);
@@ -107,20 +129,50 @@ function App() {
     setReloadKey((key) => key + 1);
   };
 
+  const selectedEvent =
+    route.page === 'details'
+      ? events.find((e) => e.id === route.eventId) ?? null
+      : null;
+
   return (
     <>
       <Navbar
-        currentPage={selectedEvent ? 'details' : 'home'}
+        currentPage={route.page}
         user={authUser}
         isAuthLoading={isAuthLoading}
         onNavigateHome={handleNavigateHome}
+        onNavigateEvents={handleNavigateEvents}
         onOpenAuth={handleOpenAuth}
         onLogout={handleLogout}
       />
-      {selectedEvent ? (
-        <DetailsPage
-          event={selectedEvent}
-          onBackHome={handleNavigateHome}
+      {route.page === 'details' ? (
+        selectedEvent ? (
+          <DetailsPage
+            event={selectedEvent}
+            onBackHome={handleNavigateHome}
+            onBackEvents={handleNavigateEvents}
+          />
+        ) : (
+          <main className="container section">
+            {isLoading ? (
+              <p className="events-status" role="status">Chargement de l’événement…</p>
+            ) : (
+              <div className="events-status events-error">
+                <p>Événement introuvable.</p>
+                <button type="button" className="btn-primary" onClick={handleNavigateEvents}>
+                  Voir tous les événements
+                </button>
+              </div>
+            )}
+          </main>
+        )
+      ) : route.page === 'events' ? (
+        <EventsPage
+          events={events}
+          isLoading={isLoading}
+          error={error}
+          onRetry={handleRetry}
+          onSelectEvent={handleSelectEvent}
         />
       ) : (
         <HomePage

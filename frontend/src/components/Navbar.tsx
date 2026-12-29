@@ -1,10 +1,11 @@
 import type { AuthenticatedUser, AuthMode } from '../api/auth';
 
 interface NavbarProps {
-  currentPage: 'home' | 'details';
+  currentPage: 'home' | 'events' | 'details';
   user: AuthenticatedUser | null;
   isAuthLoading: boolean;
   onNavigateHome: () => void;
+  onNavigateEvents: () => void;
   onOpenAuth: (mode: AuthMode) => void;
   onLogout: () => void;
 }
@@ -14,6 +15,7 @@ export function Navbar({
   user,
   isAuthLoading,
   onNavigateHome,
+  onNavigateEvents,
   onOpenAuth,
   onLogout,
 }: NavbarProps) {
@@ -36,9 +38,13 @@ export function Navbar({
           >
             Accueil
           </button>
-          <span className="nav-link" style={{ opacity: 0.6, cursor: 'default' }}>
+          <button
+            type="button"
+            className={`nav-link ${currentPage === 'events' || currentPage === 'details' ? 'active' : ''}`}
+            onClick={onNavigateEvents}
+          >
             Événements
-          </span>
+          </button>
           <span className="nav-link" style={{ opacity: 0.6, cursor: 'default' }}>
             Mes billets
           </span>

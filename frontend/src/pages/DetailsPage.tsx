@@ -4,9 +4,10 @@ import { DEFAULT_EVENT_IMAGES, INFO_ICONS, type EventItem } from '../data/events
 interface DetailsPageProps {
   event: EventItem;
   onBackHome: () => void;
+  onBackEvents: () => void;
 }
 
-export function DetailsPage({ event, onBackHome }: DetailsPageProps) {
+export function DetailsPage({ event, onBackHome, onBackEvents }: DetailsPageProps) {
   const [tickets, setTickets] = useState(2);
   const [booked, setBooked] = useState(false);
 
@@ -21,7 +22,11 @@ export function DetailsPage({ event, onBackHome }: DetailsPageProps) {
             Accueil
           </button>
           {' / '}
-          <strong>Détails de l’événement</strong>
+          <button type="button" onClick={onBackEvents}>
+            Événements
+          </button>
+          {' / '}
+          <strong>{event.title}</strong>
         </div>
 
         <div className="details-title-block">
@@ -34,43 +39,42 @@ export function DetailsPage({ event, onBackHome }: DetailsPageProps) {
         <div />
       </section>
 
-      {/* Photo Gallery */}
-      <section className="gallery-grid" aria-label="Galerie photos">
-        <div className="gallery-main">
-          <img
-            src={event.gallery[0]}
-            alt={`${event.title} vue principale`}
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = DEFAULT_EVENT_IMAGES.concert;
-            }}
-          />
-        </div>
-        <div className="gallery-sub">
-          <img
-            src={event.gallery[1]}
-            alt={`${event.title} vue 2`}
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = DEFAULT_EVENT_IMAGES.venue;
-            }}
-          />
-        </div>
-        <div className="gallery-sub">
-          <img
-            src={event.gallery[2]}
-            alt={`${event.title} vue 3`}
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = DEFAULT_EVENT_IMAGES.stage;
-            }}
-          />
-        </div>
-      </section>
-
-      {/* About & Booking Card */}
-      <section className="details-body">
+      {/* Gallery + Booking side by side */}
+      <section className="details-main">
         <div>
+          <div className="gallery-grid" aria-label="Galerie photos">
+            <div className="gallery-main">
+              <img
+                src={event.gallery[0]}
+                alt={`${event.title} vue principale`}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = DEFAULT_EVENT_IMAGES.concert;
+                }}
+              />
+            </div>
+            <div className="gallery-sub">
+              <img
+                src={event.gallery[1]}
+                alt={`${event.title} vue 2`}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = DEFAULT_EVENT_IMAGES.venue;
+                }}
+              />
+            </div>
+            <div className="gallery-sub">
+              <img
+                src={event.gallery[2]}
+                alt={`${event.title} vue 3`}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = DEFAULT_EVENT_IMAGES.stage;
+                }}
+              />
+            </div>
+          </div>
+
           {event.description && (
             <>
               <h2 className="about-title">À propos de l’événement</h2>
