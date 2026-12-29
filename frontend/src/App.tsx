@@ -151,6 +151,9 @@ function App() {
             event={selectedEvent}
             onBackHome={handleNavigateHome}
             onBackEvents={handleNavigateEvents}
+            isAuthenticated={Boolean(authUser)}
+            onRequireLogin={() => handleOpenAuth('login')}
+            onReservationChanged={handleRetry}
           />
         ) : (
           <main className="container section">

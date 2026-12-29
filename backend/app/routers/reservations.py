@@ -132,18 +132,21 @@ def pay_reservation(
             )
         )
     db.commit()
-    if data.status_name in ("SUCCES", "REFUSE"):        
-        url = os.getenv("RABBITMQ_URL", "amqp://guest:guest@rabbitmq:5672/")
-        conn = pika.BlockingConnection(pika.URLParameters(url))
-        ch = conn.channel()
-        ch.queue_declare(queue="notifications", durable=True)
-        ch.basic_publish(exchange='', routing_key="notifications", body=json.dumps({
-            "reservation_id": res.id,
-            "mail": user.mail,
-            "status": data.status_name,
-            "time": datetime.now(timezone.utc).isoformat(),
-        }), properties=pika.BasicProperties(delivery_mode=2))
-        conn.close()
+    if data.status_name in ("SUCCES", "REFUSE"):
+        try:
+            url = os.getenv("RABBITMQ_URL", "amqp://guest:guest@rabbitmq:5672/")
+            conn = pika.BlockingConnection(pika.URLParameters(url))
+            ch = conn.channel()
+            ch.queue_declare(queue="notifications", durable=True)
+            ch.basic_publish(exchange='', routing_key="notifications", body=json.dumps({
+                "reservation_id": res.id,
+                "mail": user.mail,
+                "status": data.status_name,
+                "time": datetime.now(timezone.utc).isoformat(),
+            }), properties=pika.BasicProperties(delivery_mode=2))
+            conn.close()
+        except Exception as exc:
+            print("Erreur envoi RabbitMQ :", exc, flush=True)
     db.refresh(res)
     return {
         "payment_status": st_payment.status_name,

@@ -4,6 +4,7 @@ interface ApiTicketCategory {
   cat_name: string;
   price: number;
   available_quantity: number;
+  id: number;
 }
 
 interface ApiEvent {
@@ -76,6 +77,7 @@ function toEventItem(event: ApiEvent): EventItem {
     ),
     image: mainImage,
     gallery: [mainImage, secondImage, thirdImage],
+    ticketCategoryId: categories[0]?.id ?? null,
   };
 }
 

@@ -10,6 +10,7 @@ export interface EventItem {
   image: string;
   gallery: [string, string, string];
   description?: string;
+  ticketCategoryId: number | null;
 }
 
 export const DEFAULT_EVENT_IMAGES = {
